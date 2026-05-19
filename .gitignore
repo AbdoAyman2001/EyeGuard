@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+shape_predictor_68_face_landmarks.dat
+node_modules/
+.DS_Store
+backup-*.tar.gz
+snapshots/
+.superpowers/

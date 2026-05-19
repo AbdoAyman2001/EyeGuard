@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08080e">
+<title>Eye Guard</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<style>
+/* Cairo font - bundled locally (no internet on hotspot) */
+@font-face{font-family:'Cairo';font-style:normal;font-weight:400;font-display:swap;
+  src:url(/assets/fonts/cairo-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:600;font-display:swap;
+  src:url(/assets/fonts/cairo-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:700;font-display:swap;
+  src:url(/assets/fonts/cairo-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:800;font-display:swap;
+  src:url(/assets/fonts/cairo-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:400;font-display:swap;
+  src:url(/assets/fonts/cairo-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:600;font-display:swap;
+  src:url(/assets/fonts/cairo-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:700;font-display:swap;
+  src:url(/assets/fonts/cairo-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:800;font-display:swap;
+  src:url(/assets/fonts/cairo-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg:#08080e;--surface:#111119;--surface2:#191924;--surface3:#21212e;
+  --border:#2a2a3a;--border-light:#333348;
+  --accent:#0099ff;--accent-dim:rgba(0,153,255,.1);
+  --ok:#34d399;--ok-dim:rgba(52,211,153,.1);
+  --warn:#f59e0b;--warn-dim:rgba(245,158,11,.1);
+  --crit:#ef4444;--crit-dim:rgba(239,68,68,.12);
+  --text:#e2e2ee;--text2:#8888a0;--text3:#4a4a60;
+  --r:14px;--tab-h:58px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:'Cairo',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none}
+::-webkit-scrollbar{width:0;height:0}
+input,button,select,textarea{font-family:inherit}
+
+/* ═══════ SPLASH ═══════ */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:1;transition:opacity .6s ease}
+#splash.out{opacity:0;pointer-events:none}
+.splash-icon{width:120px;height:120px;margin-bottom:20px;border-radius:24px;overflow:hidden;
+  opacity:0;animation:logo-in 0.8s 0.2s ease forwards}
+.splash-logo-img{width:100%;height:100%;object-fit:cover;border-radius:24px}
+@keyframes logo-in{
+  0%{opacity:0;transform:scale(.8)}
+  100%{opacity:1;transform:scale(1)}
+}
+#splash h1{font-size:32px;font-weight:800;color:var(--text);letter-spacing:1px;
+  opacity:0;animation:fade-up .6s .5s ease forwards}
+#splash p{font-size:13px;color:var(--text2);margin-top:2px;
+  opacity:0;animation:fade-up .6s .7s ease forwards}
+.splash-bar{width:60px;height:3px;border-radius:3px;background:var(--surface2);
+  margin-top:28px;overflow:hidden;opacity:0;animation:fade-up .4s .9s ease forwards}
+.splash-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;
+  animation:bar-fill 1.2s 1s ease-in-out forwards}
+@keyframes fade-up{to{opacity:1;transform:translateY(0)}}
+@keyframes bar-fill{to{width:100%}}
+
+/* ═══════ TAB BAR ═══════ */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;
+  height:calc(var(--tab-h) + var(--safe-b));padding-bottom:var(--safe-b);
+  background:var(--surface);border-top:1px solid var(--border);
+  display:flex;z-index:100;backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px)}
+.tab{flex:1;background:none;border:none;color:var(--text3);font-size:10px;font-weight:600;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;transition:color .25s}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.tab.active{color:var(--accent)}
+.tab:active svg{transform:scale(.88)}
+
+/* ═══════ PANELS ═══════ */
+.panel{display:none;min-height:100vh;overflow-y:auto;
+  padding-bottom:calc(var(--tab-h) + var(--safe-b) + 20px)}
+.panel.active{display:flex;flex-direction:column}
+.page-title{font-size:18px;font-weight:700;padding:16px 16px 12px}
+
+/* ═══════ LIVE TAB ═══════ */
+#tab-live{padding-bottom:calc(var(--tab-h) + var(--safe-b))}
+.live-top{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;flex-shrink:0}
+.logo{font-size:19px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px}
+.logo-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;
+  padding:5px 14px;font-size:11px;font-weight:700;transition:all .3s}
+.badge-ok{background:var(--ok-dim);color:var(--ok)}
+.badge-warn{background:var(--warn-dim);color:var(--warn)}
+.badge-crit{background:var(--crit-dim);color:var(--crit)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.blink{animation:blink 1s infinite}
+.blink-fast{animation:blink .35s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* Stream */
+.stream-wrap{position:relative;flex:1;background:#000;overflow:hidden;
+  border-bottom:1px solid var(--border);min-height:200px;max-height:65vh;
+  transition:box-shadow .4s}
+.stream-warn{box-shadow:inset 0 0 40px rgba(245,158,11,.15)}
+.stream-crit{box-shadow:inset 0 0 60px rgba(239,68,68,.2)}
+#stream{width:100%;height:100%;object-fit:contain;display:block}
+
+/* Face guidance overlay */
+.face-guide{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.7);border-radius:20px;padding:6px 16px;
+  display:none;align-items:center;gap:8px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(245,158,11,.2)}
+.face-guide.show{display:flex}
+.face-guide svg{width:20px;height:20px;stroke:var(--warn);stroke-width:1.5;fill:none;flex-shrink:0}
+.face-guide-text{font-size:12px;font-weight:600;color:var(--warn);white-space:nowrap}
+.face-guide-hint{display:none}
+
+/* Critical alert overlay */
+.alert-ov{position:absolute;inset:0;background:rgba(239,68,68,.08);
+  display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  animation:crit-pulse 1s infinite}
+.alert-ov.show{display:flex}
+.alert-ov-text{font-size:22px;font-weight:800;color:var(--crit);text-shadow:0 0 20px rgba(239,68,68,.5)}
+.alert-ov-sub{font-size:11px;color:rgba(239,68,68,.7)}
+@keyframes crit-pulse{0%,100%{background:rgba(239,68,68,.06)}50%{background:rgba(239,68,68,.14)}}
+
+/* Status strip */
+.status-strip{display:flex;gap:12px;padding:12px 16px;flex-shrink:0}
+.stat-card{flex:1;background:var(--surface);border-radius:12px;padding:10px 12px;
+  border:1px solid var(--border);transition:border-color .3s}
+.stat-label{font-size:10px;color:var(--text2);margin-bottom:3px}
+.stat-val{font-size:15px;font-weight:700;transition:color .3s}
+.stat-ok{color:var(--ok)}.stat-warn{color:var(--warn)}.stat-crit{color:var(--crit)}
+.progress-thin{height:3px;background:var(--surface2);border-radius:3px;margin-top:6px;overflow:hidden}
+.progress-thin-fill{height:100%;border-radius:3px;width:0;transition:width .4s,background .4s}
+
+/* ═══════ HISTORY TAB ═══════ */
+.summary-strip{display:flex;gap:8px;padding:0 16px 12px;flex-wrap:wrap}
+.sum-chip{display:flex;align-items:center;gap:5px;background:var(--surface);
+  border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;
+  border:1px solid var(--border)}
+.sum-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.session-card{background:var(--surface);border-radius:var(--r);padding:14px 16px;
+  margin:0 16px 8px;cursor:pointer;border:1px solid var(--border);
+  transition:border-color .2s,transform .15s}
+.session-card:active{transform:scale(.985);border-color:var(--accent)}
+.s-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.s-title{font-size:14px;font-weight:700}
+.s-time{font-size:11px;color:var(--text2);direction:ltr}
+.s-dots{display:flex;gap:14px}
+.s-dot{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);font-weight:600}
+
+/* Session detail */
+#session-detail{display:none;padding:0 16px}
+.back-link{color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}
+.event-item{padding:10px 14px;background:var(--surface);border-radius:10px;
+  margin-bottom:6px;font-size:12px;direction:ltr;text-align:left;
+  border-right:3px solid var(--border)}
+.ev-drowsy{border-right-color:var(--warn)}
+.ev-micro{border-right-color:var(--crit)}
+.ev-yawn{border-right-color:var(--accent)}
+.ev-head{display:flex;justify-content:space-between;align-items:center}
+.ev-type{font-weight:700}.ev-time{color:var(--text2);font-size:10px}
+
+/* ═══════ SETTINGS TAB ═══════ */
+#tab-settings{padding-top:0}
+.card{background:var(--surface);border-radius:var(--r);padding:16px;
+  margin:0 16px 10px;border:1px solid var(--border)}
+.card-label{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:12px;
+  display:flex;align-items:center;gap:6px}
+.card-label-crit{color:var(--crit)}
+.card-label-icon{font-size:14px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11px;color:var(--text2);margin-bottom:5px;font-weight:600}
+.field input{width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;
+  transition:border-color .2s}
+.field input:focus{outline:none;border-color:var(--accent)}
+.field input::placeholder{color:var(--text3)}
+
+/* Contacts */
+.contact-item{background:var(--surface2);border-radius:12px;padding:10px 12px;
+  margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;
+  border:1px solid var(--border);transition:border-color .2s}
+.ct-info{display:flex;align-items:center;gap:10px;overflow:hidden}
+.ct-avatar{width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--surface3),var(--surface));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:var(--text2);flex-shrink:0;
+  border:1px solid var(--border)}
+.ct-name{font-size:13px;font-weight:700;color:var(--text)}
+.ct-phone{font-size:11px;color:var(--text2);direction:ltr;text-align:right}
+.ct-actions{display:flex;gap:4px;flex-shrink:0}
+.ic-btn{width:32px;height:32px;border-radius:8px;background:var(--surface);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:12px;transition:border-color .2s,background .2s}
+.ic-btn:active{background:var(--surface3)}
+.ic-btn-del{border-color:rgba(239,68,68,.2)}
+.ic-btn-del:active{background:var(--crit-dim)}
+.add-btn{border:1.5px dashed var(--border);border-radius:12px;padding:14px;
+  text-align:center;cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;
+  transition:border-color .2s,background .2s}
+.add-btn:active{background:var(--accent-dim);border-color:var(--accent)}
+
+/* Alert mode toggle */
+.mode-toggle{display:flex;gap:6px;margin-bottom:8px}
+.mode-btn{flex:1;padding:10px 8px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface2);color:var(--text2);font-size:12px;font-weight:600;
+  cursor:pointer;text-align:center;transition:all .2s;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:5px}
+.mode-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.mode-btn.active-warn{border-color:var(--warn);color:var(--warn);background:var(--warn-dim)}
+.mode-icon{font-size:14px}
+.mode-warning{font-size:10px;color:var(--warn);background:var(--warn-dim);
+  border:1px solid rgba(245,158,11,.15);border-radius:8px;padding:8px 10px;
+  margin-top:6px;line-height:1.6}
+.mode-info{font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5}
+
+/* Calibration */
+.calib-val{font-size:36px;font-weight:800;color:var(--accent);direction:ltr;
+  text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.calib-hint{font-size:11px;color:var(--text2);text-align:center;margin-top:6px}
+.calib-progress{height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:6px}
+.calib-progress-fill{height:100%;width:0;border-radius:4px;background:var(--accent);transition:width .25s}
+
+/* Siren test */
+.siren-wrap{position:relative;overflow:hidden}
+.siren-active{border-color:var(--crit)!important}
+.siren-indicator{display:none;align-items:center;gap:6px;margin-top:8px;
+  font-size:11px;color:var(--crit);font-weight:600}
+.siren-indicator.show{display:flex}
+.siren-pulse{width:8px;height:8px;border-radius:50%;background:var(--crit);animation:blink .4s infinite}
+
+/* Buttons */
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;
+  font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .15s;
+  text-align:center;font-family:inherit}
+.btn:active{opacity:.7;transform:scale(.98)}
+.btn-accent{background:var(--accent);color:#000}
+.btn-crit{background:var(--crit);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+
+/* ═══════ MODAL ═══════ */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;
+  align-items:flex-end;justify-content:center;padding:0;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.show{display:flex}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:24px 20px;
+  padding-bottom:calc(24px + var(--safe-b));width:100%;max-width:480px;
+  border-top:1px solid var(--border);
+  animation:sheet-up .3s ease forwards}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;border-radius:4px;background:var(--text3);
+  margin:0 auto 18px}
+.modal-title{font-size:17px;font-weight:700;text-align:center;margin-bottom:18px}
+.modal-btns{display:flex;gap:8px;margin-top:4px}
+.modal-btns button{flex:1;padding:13px;border:none;border-radius:12px;font-size:14px;
+  font-weight:700;cursor:pointer;font-family:inherit}
+
+/* ═══════ TOAST ═══════ */
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);
+  background:var(--surface2);border:1px solid var(--border);
+  padding:10px 22px;border-radius:24px;font-size:13px;font-weight:600;
+  z-index:300;opacity:0;transition:all .3s;pointer-events:none;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════ EMPTY ═══════ */
+.empty{color:var(--text3);font-size:13px;text-align:center;padding:32px 16px}
+
+/* ═══════ INSTALL GATE ═══════ */
+#install-gate{position:fixed;inset:0;background:var(--bg);z-index:900;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;text-align:center;overflow-y:auto}
+#install-gate.hidden{display:none}
+.ig-logo{width:100px;height:100px;border-radius:22px;overflow:hidden;margin-bottom:20px;
+  box-shadow:0 8px 32px rgba(0,153,255,.15)}
+.ig-logo img{width:100%;height:100%;object-fit:cover}
+.ig-title{font-size:28px;font-weight:800;color:var(--text);margin-bottom:4px}
+.ig-sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+.ig-install-btn{background:var(--accent);color:#000;border:none;border-radius:14px;
+  padding:16px 40px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;
+  transition:opacity .15s,transform .15s;margin-bottom:20px}
+.ig-install-btn:active{opacity:.7;transform:scale(.96)}
+.ig-divider{width:40px;height:2px;background:var(--surface3);border-radius:2px;margin:8px 0 20px}
+.ig-steps{text-align:right;direction:rtl;width:100%;max-width:300px}
+.ig-step{display:flex;align-items:center;gap:12px;padding:10px 0;
+  border-bottom:1px solid var(--border)}
+.ig-step:last-child{border-bottom:none}
+.ig-step-num{width:28px;height:28px;border-radius:50%;background:var(--accent-dim);
+  color:var(--accent);font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ig-step-text{font-size:13px;color:var(--text);line-height:1.5}
+.ig-hint{font-size:11px;color:var(--text3);margin-top:20px;line-height:1.6;
+  max-width:280px}
+.ig-captive-hint{background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;margin-bottom:24px;max-width:300px;width:100%}
+.ig-captive-hint p{font-size:12px;color:var(--text2);margin-bottom:6px;line-height:1.5}
+.ig-captive-hint strong{color:var(--accent);font-weight:700}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(min-width:600px){
+  .panel{max-width:520px;margin:0 auto}
+  .modal-sheet{border-radius:20px;margin-bottom:20px}
+  .modal{align-items:center;padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ SPLASH ═══════ -->
+<div id="splash">
+  <div class="splash-icon">
+    <img class="splash-logo-img" src="/assets/logo.jpeg" alt="Eye Guard">
+  </div>
+  <h1>Eye Guard</h1>
+  <p>نظام كشف نعاس السائق</p>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- ═══════ INSTALL GATE ═══════ -->
+<div id="install-gate">
+  <div class="ig-logo"><img src="/assets/logo.jpeg" alt="Eye Guard"></div>
+  <div class="ig-title">Eye Guard</div>
+  <div class="ig-sub">نظام كشف نعاس السائق</div>
+
+  <!-- Captive portal browser hint -->
+  <div class="ig-captive-hint" id="ig-captive-hint" style="display:none">
+    <p>لا يمكن التثبيت من هذا المتصفح</p>
+    <p>افتح <strong>Safari</strong> أو <strong>Chrome</strong> وانتقل إلى:</p>
+    <p style="direction:ltr;text-align:center;font-weight:700;color:var(--accent);font-size:14px;margin-top:4px">
+      192.168.4.1
+    </p>
+  </div>
+
+  <!-- iOS: manual steps -->
+  <div id="ig-ios-steps" style="display:none">
+    <div class="ig-steps">
+      <div class="ig-step">
+        <div class="ig-step-num">1</div>
+        <div class="ig-step-text">اضغط على زر المشاركة <span style="font-size:16px">⬆️</span> في الأسفل</div>
+      </div>
+      <div class="ig-step">
+        <div class="ig-step-num">2</div>
+        <div class="ig-step-text">اختر "إضافة إلى الشاشة الرئيسية"</div>
+      </div>
+      <div class="ig-step">
+        <div class="ig-step-num">3</div>
+        <div class="ig-step-text">اضغط "إضافة"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android: manual steps -->
+  <div id="ig-android-steps" style="display:none">
+    <div class="ig-steps">
+      <div class="ig-step">
+        <div class="ig-step-num">1</div>
+        <div class="ig-step-text">اضغط على قائمة المتصفح <span style="font-size:16px">⋮</span> في الأعلى</div>
+      </div>
+      <div class="ig-step">
+        <div class="ig-step-num">2</div>
+        <div class="ig-step-text">اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"</div>
+      </div>
+      <div class="ig-step">
+        <div class="ig-step-num">3</div>
+        <div class="ig-step-text">اضغط "تثبيت"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop: skip button -->
+  <div id="ig-desktop-skip" style="display:none;margin-top:12px">
+    <button onclick="localStorage.setItem('pwa-installed','1');document.getElementById('install-gate').classList.add('hidden')"
+      style="background:none;border:1px solid var(--border);border-radius:10px;padding:10px 24px;
+      color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+      تخطي — فتح في المتصفح
+    </button>
+  </div>
+
+  <p class="ig-hint">بعد التثبيت، افتح التطبيق من الشاشة الرئيسية</p>
+</div>
+
+<!-- ═══════ LIVE TAB ═══════ -->
+<div id="tab-live" class="panel active">
+  <div class="live-top">
+    <div class="logo">
+      <div class="logo-dot" id="logo-dot"></div>
+      Eye Guard
+    </div>
+    <div class="badge badge-ok" id="badge">
+      <span class="badge-dot" id="badge-dot"></span>
+      <span id="badge-label">مستيقظ</span>
+    </div>
+  </div>
+
+  <div class="stream-wrap" id="stream-wrap">
+    <img id="stream" src="/api/stream" alt="">
+
+    <div class="face-guide" id="face-guide">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M8 15c1.5 2 6.5 2 8 0"/></svg>
+      <span class="face-guide-text">لا يوجد وجه</span>
+      <span class="face-guide-hint">وجّه الكاميرا نحو وجهك</span>
+    </div>
+
+    <div class="alert-ov" id="alert-ov">
+      <span class="alert-ov-text">استيقظ!</span>
+      <span class="alert-ov-sub">السيرين يعمل...</span>
+    </div>
+  </div>
+
+  <div class="status-strip">
+    <div class="stat-card" id="eye-card" style="flex:1">
+      <div class="stat-label">حالة العين</div>
+      <div class="stat-val stat-ok" id="eye-val">مستيقظ</div>
+      <div class="progress-thin"><div class="progress-thin-fill" id="eye-prog"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ HISTORY TAB ═══════ -->
+<div id="tab-history" class="panel">
+  <div class="page-title">السجل</div>
+  <div class="summary-strip" id="today-summary"></div>
+  <div id="sessions-list"></div>
+  <div id="session-detail">
+    <span class="back-link" onclick="showList()">← رجوع</span>
+    <div id="session-events"></div>
+  </div>
+</div>
+
+<!-- ═══════ SETTINGS TAB ═══════ -->
+<div id="tab-settings" class="panel">
+  <div class="page-title">الإعدادات</div>
+
+  <div class="card">
+    <div class="card-label">معلومات السائق</div>
+    <div class="field">
+      <label>اسم السائق</label>
+      <input type="text" id="inp-driver" dir="rtl" placeholder="أدخل اسم السائق" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="card" style="border-color:rgba(239,68,68,.12)">
+    <div class="card-label card-label-crit">
+      <span class="card-label-icon">🚨</span>
+      جهات اتصال الطوارئ
+    </div>
+    <div id="contacts-list"></div>
+    <div class="add-btn" onclick="showAddContact()">+ إضافة جهة اتصال</div>
+  </div>
+
+  <div class="card" style="border-color:rgba(0,153,255,.12)">
+    <div class="card-label">معايرة الحساسية</div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:4px">
+      انظر للكاميرا بعيون مفتوحة طبيعياً لمدة ٥ ثوانٍ
+    </p>
+    <div class="calib-val" id="calib-ear">—</div>
+    <div class="calib-progress"><div class="calib-progress-fill" id="calib-prog"></div></div>
+    <div class="calib-hint" id="calib-status">اضغط لبدء المعايرة</div>
+    <button type="button" class="btn btn-accent" id="calib-btn" onclick="startCalib()" style="margin-top:12px">بدء المعايرة</button>
+  </div>
+
+  <div class="card" style="border-color:rgba(251,191,36,.12)">
+    <div class="card-label" style="color:var(--warn)">
+      <span class="card-label-icon">⏱</span>
+      مدة إغلاق العين للتنبيه
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>مدة إغلاق العين (ثواني)</label>
+      <input type="number" id="inp-siren-sec" min="1" max="10" step="0.5" value="2" style="text-align:left" dir="ltr">
+    </div>
+    <p style="font-size:11px;color:var(--text3);margin-top:8px">المدة التي يجب أن تبقى العين مغلقة قبل تشغيل التنبيه</p>
+  </div>
+
+  <div class="card siren-wrap" id="siren-card">
+    <div class="card-label" style="color:var(--warn)">
+      <span class="card-label-icon">🔔</span>
+      اختبار السيرين
+    </div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:10px">
+      تشغيل السيرين لمدة ثانية للتأكد من عمله
+    </p>
+    <div class="siren-indicator" id="siren-ind">
+      <span class="siren-pulse"></span>
+      السيرين يعمل...
+    </div>
+    <button class="btn btn-crit" id="siren-btn" onclick="testSiren()">تشغيل السيرين</button>
+  </div>
+
+  <div style="padding:0 16px">
+    <button class="btn btn-accent" onclick="saveSettings()">حفظ الإعدادات</button>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ═══════ CONTACT MODAL ═══════ -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">إضافة جهة اتصال</div>
+    <div class="field">
+      <label>الاسم</label>
+      <input type="text" id="inp-ct-name" dir="rtl" placeholder="مثال: أحمد">
+    </div>
+    <div class="field">
+      <label>رقم الهاتف</label>
+      <input type="tel" id="inp-ct-phone" dir="ltr" placeholder="+201xxxxxxxxx" style="text-align:left" inputmode="tel" oninput="this.value=this.value.replace(/[^0-9+]/g,'');if(this.value.length>1)this.value=this.value[0]+this.value.slice(1).replace(/\+/g,'')">
+    </div>
+    <div class="field">
+      <label>طريقة التنبيه</label>
+      <div class="mode-toggle">
+        <button type="button" class="mode-btn active" id="modal-mode-sms" onclick="setModalMode('sms_only')">
+          ✉️ SMS فقط
+        </button>
+        <button type="button" class="mode-btn" id="modal-mode-both" onclick="setModalMode('sms_and_call')">
+          📞 SMS + اتصال
+        </button>
+      </div>
+      <div class="mode-warning" id="modal-mode-warning" style="display:none">
+        ⚠️ يستغرق ٣٠-٤٥ ثانية إضافية لهذا الشخص بسبب الاتصال الهاتفي
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closeModal()" style="font-family:inherit">إلغاء</button>
+      <button class="btn-accent" onclick="saveContact()" style="font-family:inherit">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TAB BAR ═══════ -->
+<nav class="tab-bar">
+  <button class="tab active" data-tab="live">
+    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>مباشر</span>
+  </button>
+  <button class="tab" data-tab="history">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>السجل</span>
+  </button>
+  <button class="tab" data-tab="settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    <span>الإعدادات</span>
+  </button>
+</nav>
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ═══════ SERVICE WORKER ═══════ */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});
+}
+
+/* ═══════ PWA INSTALL GATE ═══════ */
+var isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+var pwaInstalled=localStorage.getItem('pwa-installed')==='1';
+var installGate=document.getElementById('install-gate');
+var deferredPrompt=null;
+
+if(isStandalone||pwaInstalled){
+  // Already installed — hide gate, show app
+  installGate.classList.add('hidden');
+  if(isStandalone)localStorage.setItem('pwa-installed','1');
+}else{
+  // In browser — detect platform and show manual install steps
+  var isIOS=/iP(hone|ad|od)/.test(navigator.userAgent);
+  var isAndroid=/Android/.test(navigator.userAgent);
+  var isCaptivePortal=/CaptiveNetworkSupport|CaptivePortal/i.test(navigator.userAgent)
+    ||/FBAN|FBAV|Instagram|Twitter|Line|Snapchat/i.test(navigator.userAgent);
+
+  if(isCaptivePortal){
+    document.getElementById('ig-captive-hint').style.display='block';
+  }else if(isIOS){
+    document.getElementById('ig-ios-steps').style.display='block';
+  }else if(isAndroid){
+    document.getElementById('ig-android-steps').style.display='block';
+  }else{
+    // Desktop — show skip button (no install needed)
+    document.getElementById('ig-desktop-skip').style.display='block';
+  }
+}
+
+// Listen for display-mode change (user installs while page is open)
+window.matchMedia('(display-mode: standalone)').addEventListener('change',function(e){
+  if(e.matches)installGate.classList.add('hidden');
+});
+
+window.addEventListener('appinstalled',function(){
+  localStorage.setItem('pwa-installed','1');
+  installGate.classList.add('hidden');
+});
+
+/* ═══════ SPLASH ═══════ */
+setTimeout(function(){document.getElementById('splash').classList.add('out')},2200);
+setTimeout(function(){document.getElementById('splash').style.display='none'},2800);
+
+/* ═══════ TABS ═══════ */
+var tabs=document.querySelectorAll('.tab'),panels=document.querySelectorAll('.panel');
+tabs.forEach(function(t){
+  t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('active')});
+    panels.forEach(function(x){x.classList.remove('active')});
+    t.classList.add('active');
+    document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+    if(t.dataset.tab==='settings')loadSettings();
+    if(t.dataset.tab==='history')loadHistory();
+  });
+});
+
+/* ═══════ STATUS POLL ═══════ */
+var prevLevel='none',noFaceCount=0;
+var stateMap={awake:'مستيقظ',drowsy:'نعسان',microsleep:'نوم عميق'};
+
+setInterval(function(){
+  fetch('/api/status').then(function(r){return r.json()}).then(function(d){
+    var badge=document.getElementById('badge');
+    var badgeDot=document.getElementById('badge-dot');
+    var badgeLabel=document.getElementById('badge-label');
+    var logoDot=document.getElementById('logo-dot');
+    var wrap=document.getElementById('stream-wrap');
+    var eyeVal=document.getElementById('eye-val');
+    var eyeProg=document.getElementById('eye-prog');
+    var alertOv=document.getElementById('alert-ov');
+    var faceGuide=document.getElementById('face-guide');
+
+    // Face detection
+    if(!d.face_detected){
+      noFaceCount++;
+      if(noFaceCount>4)faceGuide.classList.add('show');
+    }else{
+      noFaceCount=0;
+      faceGuide.classList.remove('show');
+    }
+
+    // Reset classes
+    badge.className='badge';
+    wrap.className='stream-wrap';
+    alertOv.className='alert-ov';
+
+    if(d.alarm_level==='critical'){
+      badge.classList.add('badge-crit');badgeDot.className='badge-dot blink-fast';
+      badgeLabel.textContent='خطر!';logoDot.style.background='var(--crit)';
+      eyeVal.className='stat-val stat-crit';eyeVal.textContent='نوم عميق';
+      wrap.classList.add('stream-crit');alertOv.classList.add('show');
+      eyeProg.style.width='100%';eyeProg.style.background='var(--crit)';
+    }else if(d.alarm_level==='warning'){
+      badge.classList.add('badge-warn');badgeDot.className='badge-dot blink';
+      badgeLabel.textContent='نعسان';logoDot.style.background='var(--warn)';
+      eyeVal.className='stat-val stat-warn';eyeVal.textContent=stateMap[d.eye_state]||d.eye_state;
+      wrap.classList.add('stream-warn');
+      eyeProg.style.width='60%';eyeProg.style.background='var(--warn)';
+    }else{
+      badge.classList.add('badge-ok');badgeDot.className='badge-dot';
+      badgeLabel.textContent='مستيقظ';logoDot.style.background='var(--ok)';
+      eyeVal.className='stat-val stat-ok';eyeVal.textContent='مستيقظ';
+      eyeProg.style.width='0%';eyeProg.style.background='var(--ok)';
+    }
+
+    prevLevel=d.alarm_level;
+  }).catch(function(){});
+},500);
+
+/* ═══════ STREAM RETRY ═══════ */
+var vid=document.getElementById('stream');
+vid.onerror=function(){setTimeout(function(){vid.src='/api/stream?t='+Date.now()},3000)};
+
+/* ═══════ SETTINGS ═══════ */
+var contacts=[];
+var modalMode='sms_only';
+
+window.setModalMode=function(mode){
+  modalMode=mode;
+  var smsBtn=document.getElementById('modal-mode-sms');
+  var bothBtn=document.getElementById('modal-mode-both');
+  var warning=document.getElementById('modal-mode-warning');
+  smsBtn.className='mode-btn';bothBtn.className='mode-btn';
+  if(mode==='sms_and_call'){
+    bothBtn.classList.add('active-warn');
+    warning.style.display='block';
+  }else{
+    smsBtn.classList.add('active');
+    warning.style.display='none';
+  }
+};
+
+window.loadSettings=function(){
+  fetch('/api/settings').then(function(r){return r.json()}).then(function(c){
+    document.getElementById('inp-driver').value=c.driver_name||'';
+    document.getElementById('inp-siren-sec').value=((c.ear_microsleep_frames||16)/8).toFixed(1).replace(/\.0$/,'');
+    contacts=c.emergency_contacts||[];
+    renderContacts();
+  }).catch(function(){});
+};
+
+window.saveSettings=function(){
+  var sirenSec=parseFloat(document.getElementById('inp-siren-sec').value)||2;
+  var updates={
+    driver_name:document.getElementById('inp-driver').value.trim(),
+    ear_microsleep_frames:Math.round(sirenSec*8),
+    emergency_contacts:contacts
+  };
+  fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(updates)})
+  .then(function(r){if(r.ok)toast('تم حفظ الإعدادات');else toast('فشل الحفظ','var(--crit)')})
+  .catch(function(){toast('خطأ في الاتصال','var(--crit)')});
+};
+
+function renderContacts(){
+  var el=document.getElementById('contacts-list'),html='';
+  contacts.forEach(function(c,i){
+    var letter=(c.name||'?')[0];
+    var modeLabel=c.mode==='sms_and_call'?'SMS + اتصال':'SMS فقط';
+    var modeColor=c.mode==='sms_and_call'?'var(--warn)':'var(--text3)';
+    html+='<div class="contact-item">'
+      +'<div class="ct-info"><div class="ct-avatar">'+letter+'</div>'
+      +'<div><div class="ct-name">'+esc(c.name)+'</div>'
+      +'<div class="ct-phone">'+esc(c.phone)
+      +' · <span style="color:'+modeColor+'">'+modeLabel+'</span></div></div></div>'
+      +'<div class="ct-actions">'
+      +'<button class="ic-btn" onclick="editContact('+i+')">✏️</button>'
+      +'<button class="ic-btn ic-btn-del" onclick="delContact('+i+')">🗑</button>'
+      +'</div></div>';
+  });
+  el.innerHTML=html;
+}
+
+window.showAddContact=function(){
+  document.getElementById('modal-title').textContent='إضافة جهة اتصال';
+  document.getElementById('inp-ct-name').value='';
+  document.getElementById('inp-ct-phone').value='';
+  modalMode='sms_only';setModalMode('sms_only');
+  document.getElementById('modal').dataset.idx='-1';
+  document.getElementById('modal').classList.add('show');
+  setTimeout(function(){document.getElementById('inp-ct-name').focus()},350);
+};
+window.editContact=function(i){
+  document.getElementById('modal-title').textContent='تعديل جهة الاتصال';
+  document.getElementById('inp-ct-name').value=contacts[i].name;
+  document.getElementById('inp-ct-phone').value=contacts[i].phone;
+  modalMode=contacts[i].mode||'sms_only';setModalMode(modalMode);
+  document.getElementById('modal').dataset.idx=i;
+  document.getElementById('modal').classList.add('show');
+};
+window.saveContact=function(){
+  var name=document.getElementById('inp-ct-name').value.trim();
+  var phone=document.getElementById('inp-ct-phone').value.trim();
+  if(!name||!phone)return;
+  if(!/^\+20(10|11|12|15)\d{8}$/.test(phone)){toast('رقم غير صحيح — يجب أن يكون رقم مصري: +201x xxxxxxxx','var(--crit)');return;}
+  var idx=parseInt(document.getElementById('modal').dataset.idx);
+  if(idx>=0)contacts[idx]={name:name,phone:phone,mode:modalMode};
+  else contacts.push({name:name,phone:phone,mode:modalMode});
+  renderContacts();closeModal();
+};
+window.delContact=function(i){
+  if(!confirm('حذف '+contacts[i].name+'؟'))return;
+  contacts.splice(i,1);renderContacts();
+};
+window.closeModal=function(){document.getElementById('modal').classList.remove('show')};
+
+/* ═══════ HISTORY ═══════ */
+window.loadHistory=function(){
+  document.getElementById('session-detail').style.display='none';
+  document.getElementById('sessions-list').style.display='block';
+
+  // Today summary
+  fetch('/api/stats/daily').then(function(r){return r.json()}).then(function(stats){
+    var el=document.getElementById('today-summary');
+    if(!stats.length){el.innerHTML='';return}
+    var t=stats[0];
+    el.innerHTML=
+      '<div class="sum-chip"><span class="sum-dot" style="background:var(--warn)"></span>'+
+      (t.drowsy_events||t.drowsy_count||0)+' نعاس</div>'+
+      '<div class="sum-chip"><span class="sum-dot" style="background:var(--crit)"></span>'+
+      (t.microsleep_events||t.microsleep_count||0)+' نوم</div>';
+  }).catch(function(){});
+
+  // Sessions
+  fetch('/api/sessions').then(function(r){return r.json()}).then(function(list){
+    var html='';
+    if(!list.length)html='<p class="empty">لا توجد جلسات مسجلة</p>';
+    list.forEach(function(s){
+      html+='<div class="session-card" onclick="loadEvents('+s.id+')">'
+        +'<div class="s-header"><span class="s-title">جلسة #'+s.id+'</span>'
+        +'<span class="s-time">'+(s.started_at||'')+'</span></div>'
+        +'<div class="s-dots">'
+        +'<span class="s-dot"><span class="sum-dot" style="background:var(--warn)"></span>'
+        +(s.total_drowsy_events||s.drowsy_count||0)+' نعاس</span>'
+        +'<span class="s-dot"><span class="sum-dot" style="background:var(--crit)"></span>'
+        +(s.total_microsleep_events||s.microsleep_count||0)+' نوم</span>'
+        +'</div></div>';
+    });
+    document.getElementById('sessions-list').innerHTML=html;
+  }).catch(function(){});
+};
+
+window.loadEvents=function(id){
+  document.getElementById('sessions-list').style.display='none';
+  document.getElementById('session-detail').style.display='block';
+  var typeMap={drowsy:'نعاس',microsleep:'نوم عميق'};
+  var clsMap={drowsy:'ev-drowsy',microsleep:'ev-micro'};
+  fetch('/api/sessions/'+id+'/events').then(function(r){return r.json()}).then(function(events){
+    var html='<div class="page-title" style="padding:0 0 8px">جلسة #'+id+'</div>';
+    if(!events.length)html+='<p class="empty">لا توجد أحداث</p>';
+    events.forEach(function(e){
+      html+='<div class="event-item '+(clsMap[e.event_type]||'')+'">'
+        +'<div class="ev-head"><span class="ev-type">'+(typeMap[e.event_type]||e.event_type)+'</span>'
+        +'<span class="ev-time">'+(e.timestamp||'')+'</span></div></div>';
+    });
+    document.getElementById('session-events').innerHTML=html;
+  }).catch(function(){});
+};
+
+window.showList=function(){
+  document.getElementById('session-detail').style.display='none';
+  document.getElementById('sessions-list').style.display='block';
+};
+
+/* ═══════ CALIBRATION ═══════ */
+var calibRunning=false;
+window.startCalib=function(){
+  if(calibRunning)return;calibRunning=true;
+  var samples=[],dur=5000,start=Date.now();
+  var btn=document.getElementById('calib-btn');
+  var status=document.getElementById('calib-status');
+  var prog=document.getElementById('calib-prog');
+  var earDisp=document.getElementById('calib-ear');
+
+  btn.disabled=true;btn.textContent='جاري القياس...';btn.style.opacity='.5';
+  status.textContent='أبقِ عينيك مفتوحتين';status.style.color='var(--accent)';
+
+  var timer=setInterval(function(){
+    var elapsed=Date.now()-start;
+    prog.style.width=Math.min(100,(elapsed/dur)*100)+'%';
+    prog.style.background='var(--accent)';
+
+    fetch('/api/status').then(function(r){return r.json()}).then(function(d){
+      if(d.face_detected&&d.ear>0.05){
+        samples.push(d.ear);earDisp.textContent=d.ear.toFixed(3);
+      }else{
+        status.textContent='لا يوجد وجه — انظر للكاميرا';status.style.color='var(--warn)';
+      }
+    }).catch(function(){});
+
+    if(elapsed>=dur){
+      clearInterval(timer);prog.style.width='100%';
+      calibRunning=false;btn.disabled=false;btn.textContent='بدء المعايرة';btn.style.opacity='1';
+
+      if(samples.length<5){
+        status.textContent='عينات غير كافية، حاول مرة أخرى';status.style.color='var(--crit)';
+        earDisp.textContent='—';return;
+      }
+
+      samples.sort(function(a,b){return a-b});
+      var trim=Math.max(1,Math.floor(samples.length*.1));
+      var trimmed=samples.slice(trim,samples.length-trim);
+      var avg=trimmed.reduce(function(s,v){return s+v},0)/trimmed.length;
+      var threshold=Math.round(avg*.7*100)/100;
+
+      earDisp.textContent=threshold.toFixed(2);
+      status.textContent='تم ضبط الحساسية';status.style.color='var(--ok)';
+
+      fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ear_threshold:threshold})})
+      .then(function(r){if(r.ok)toast('تم المعايرة بنجاح')})
+      .catch(function(){});
+    }
+  },200);
+};
+
+/* ═══════ SIREN TEST ═══════ */
+var sirenBusy=false;
+window.testSiren=function(){
+  if(sirenBusy)return;sirenBusy=true;
+  var btn=document.getElementById('siren-btn');
+  var card=document.getElementById('siren-card');
+  var ind=document.getElementById('siren-ind');
+
+  btn.disabled=true;btn.textContent='السيرين يعمل...';btn.style.opacity='.5';
+  card.classList.add('siren-active');ind.classList.add('show');
+
+  fetch('/api/control/alarm-test',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({level:'critical',duration:1})})
+  .then(function(){toast('تم تشغيل السيرين')})
+  .catch(function(){toast('خطأ','var(--crit)')});
+
+  setTimeout(function(){
+    sirenBusy=false;btn.disabled=false;
+    btn.textContent='تشغيل السيرين';btn.style.opacity='1';
+    card.classList.remove('siren-active');ind.classList.remove('show');
+  },1500);
+};
+
+/* ═══════ UTILS ═══════ */
+function toast(msg,color){
+  var t=document.getElementById('toast');t.textContent=msg;
+  t.style.color=color||'var(--ok)';t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},2500);
+}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+})();
+</script>
+</body>
+</html>
